@@ -63,8 +63,7 @@ func _search_first_xr_nodes(node: Node):
 		_on_node_added(child)
 
 func _ready():
-	if not enabled or not OS.has_feature("editor"):
-		enabled = false
+	if not enabled:
 		return
 	
 	var left_hand = XRServer.get_tracker("left_hand")
@@ -87,10 +86,19 @@ func _ready():
 	
 	get_tree().node_added.connect(_on_node_added)
 	_search_first_xr_nodes(get_tree().root)
+	set_process_input(true)
+	set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	print("XRSimulator active: keyboard, mouse and simulated controllers initialized")
+
+func _process(_delta):
+	# Poll axes every frame. Previously this only happened when an input event
+	# happened to arrive, so held movement keys could remain invisible.
+	if enabled and left_tracker and right_tracker:
+		simulate_joysticks()
 
 func _input(event):
-	if not enabled or not OS.has_feature("editor"):
+	if not enabled:
 		return
 	if not left_tracker or not right_tracker or not camera:
 		return
@@ -102,7 +110,6 @@ func _input(event):
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	
-	simulate_joysticks()
 	var is_any_controller_selected = false
 	if event is InputEventMouseMotion:
 		if Input.is_physical_key_pressed(KEY_Q) or toggle_left_controller:

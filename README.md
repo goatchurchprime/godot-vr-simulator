@@ -6,8 +6,16 @@ Simulate XRController3D and XRCamera Input
 https://www.youtube.com/watch?v=wDXnsy2IH1A
 
 - Insert ``XRSimulator.tscn`` into Autoload.
+- Enable the autoload's ``enabled`` property when simulation is required.
 
 ![How to setup a VR Simulator](https://github.com/Cafezinhu/godot-vr-simulator/blob/main/github-assets/assigngif.gif?raw=true)
+
+## Desktop export fallback
+When ``enabled`` is true, the simulator works in both the editor and desktop
+exports. This allows an application to enable simulated XR after OpenXR fails
+to initialize, without maintaining a separate editor-only scene. Held joystick
+keys are sampled every frame so movement remains active without repeated key
+events.
 
 
 ## Camera controls
